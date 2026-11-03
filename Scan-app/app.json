@@ -37,7 +37,8 @@
         "expo-camera",
         {
           "cameraPermission": "Met de camera scan je de QR-code van een voucher, zodat er korting wordt toegepast",
-          "RecordAudioAndroid": false,
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
       ]

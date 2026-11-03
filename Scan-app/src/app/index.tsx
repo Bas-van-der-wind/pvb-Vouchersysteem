@@ -11,6 +11,7 @@ export default function Index() {
       facing="back" 
       barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
       />
+      <View style={styles.ScanVak} />
     </View>
   );
 }
@@ -22,7 +23,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   Camera: {
-    flex: 1,
-    width: "100%",
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  ScanVak: {
+    width: 250,
+    height: 250,
+    borderWidth: 3,
+    borderColor: "black",
+    borderRadius: 20,
   },
 });
