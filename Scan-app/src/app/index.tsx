@@ -1,9 +1,34 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Text, View, StyleSheet, Pressable, Linking } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useState } from "react";
 
 export default function Index() {
- 
+  const [Toestemming, Vraagtoestemming] = useCameraPermissions();
+  
+
+  if (!Toestemming) {
+    return <View style={styles.container} />;
+  }
+  
+  if (!Toestemming.granted) {
+    return (
+      <View style={styles.container}>
+      <Text style={styles.uitleg}>
+        Toegang tot de camera is vereist om QR-codes te scannen.
+      </Text>
+
+      {Toestemming.canAskAgain ? (
+        <Pressable style={styles.Knop} onPress={Vraagtoestemming}>
+          <Text style={styles.KnopTekst}>Toestemming vragen</Text>
+        </Pressable>
+      ) : (
+        <Pressable style={styles.Knop} onPress={() => Linking.openSettings()}>
+          <Text style={styles.KnopTekst}>Open instellingen</Text>
+        </Pressable>
+      )}
+      </View>
+    )
+  }
   return (
     <View style={styles.container}>
       <CameraView 
@@ -35,5 +60,21 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: "black",
     borderRadius: 20,
+  },
+  uitleg: {
+    fontSize: 16,
+    textAlign: "center",
+    marginTop: 20,
+  },
+  Knop: {
+    backgroundColor: "lightblue",
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  KnopTekst: {
+    color: "blue",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
