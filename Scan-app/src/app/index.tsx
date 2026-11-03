@@ -1,54 +1,65 @@
 import { Text, View, StyleSheet, Pressable, Linking, Alert } from "react-native";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 export default function Index() {
   const [Toestemming, Vraagtoestemming] = useCameraPermissions();
   const [bezig, setbezig] = useState(false);
+  const bezigRef = useRef(false);
 
-    function gescand({data}: BarcodeScanningResult) {
+  function gescand({ data }: BarcodeScanningResult) {
+    if (bezigRef.current) {
+      return;
+    }
+    bezigRef.current = true;
     setbezig(true);
 
     Alert.alert("QR-code gescand", data, [
-      { text: "OK", onPress: () => setbezig(false) },
+      {
+        text: "OK",
+        onPress: () => {
+          bezigRef.current = false;
+          setbezig(false)
+        }
+      },
     ]);
   }
 
   if (!Toestemming) {
     return <View style={styles.container} />;
   }
-  
+
   if (!Toestemming.granted) {
     return (
       <View style={styles.container}>
-      <Text style={styles.uitleg}>
-        Toegang tot de camera is vereist om QR-codes te scannen.
-      </Text>
+        <Text style={styles.uitleg}>
+          Toegang tot de camera is vereist om QR-codes te scannen.
+        </Text>
 
-      {Toestemming.canAskAgain ? (
-        <Pressable style={styles.Knop} onPress={Vraagtoestemming}>
-          <Text style={styles.KnopTekst}>Toestemming vragen</Text>
-        </Pressable>
-      ) : (
-        <Pressable style={styles.Knop} onPress={() => Linking.openSettings()}>
-          <Text style={styles.KnopTekst}>Open instellingen</Text>
-        </Pressable>
-      )}
+        {Toestemming.canAskAgain ? (
+          <Pressable style={styles.Knop} onPress={Vraagtoestemming}>
+            <Text style={styles.KnopTekst}>Toestemming vragen</Text>
+          </Pressable>
+        ) : (
+          <Pressable style={styles.Knop} onPress={() => Linking.openSettings()}>
+            <Text style={styles.KnopTekst}>Open instellingen</Text>
+          </Pressable>
+        )}
       </View>
     )
-}
-    return (
-      <View style={styles.container}>
-      <CameraView 
-      style={styles.Camera} 
-      facing="back" 
-      onBarcodeScanned={bezig ? undefined : gescand}
-      barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+  }
+  return (
+    <View style={styles.container}>
+      <CameraView
+        style={styles.Camera}
+        facing="back"
+        onBarcodeScanned={bezig ? undefined : gescand}
+        barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
       />
       <View style={styles.ScanVak} />
     </View>
   );
-  
+
 }
 
 const styles = StyleSheet.create({
