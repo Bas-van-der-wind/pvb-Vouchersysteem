@@ -1,10 +1,18 @@
-import { Text, View, StyleSheet, Pressable, Linking } from "react-native";
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { Text, View, StyleSheet, Pressable, Linking, Alert } from "react-native";
+import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { useState } from "react";
 
 export default function Index() {
   const [Toestemming, Vraagtoestemming] = useCameraPermissions();
-  
+  const [bezig, setbezig] = useState(false);
+
+    function gescand({data}: BarcodeScanningResult) {
+    setbezig(true);
+
+    Alert.alert("QR-code gescand", data, [
+      { text: "OK", onPress: () => setbezig(false) },
+    ]);
+  }
 
   if (!Toestemming) {
     return <View style={styles.container} />;
@@ -28,17 +36,19 @@ export default function Index() {
       )}
       </View>
     )
-  }
-  return (
-    <View style={styles.container}>
+}
+    return (
+      <View style={styles.container}>
       <CameraView 
       style={styles.Camera} 
       facing="back" 
+      onBarcodeScanned={bezig ? undefined : gescand}
       barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
       />
       <View style={styles.ScanVak} />
     </View>
   );
+  
 }
 
 const styles = StyleSheet.create({
