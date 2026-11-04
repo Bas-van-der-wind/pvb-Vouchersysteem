@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet, Pressable, Linking, Alert } from "react-native";
+import { Text, View, StyleSheet, Pressable, Linking, Alert, type LayoutRectangle } from "react-native";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { useState, useRef } from "react";
 
@@ -6,11 +6,30 @@ export default function Index() {
   const [Toestemming, Vraagtoestemming] = useCameraPermissions();
   const [bezig, setbezig] = useState(false);
   const bezigRef = useRef(false);
+  const [VakPositie, setVakPositie] = useState<LayoutRectangle | null>(null);
 
-  function gescand({ data }: BarcodeScanningResult) {
+  function gescand({ data, bounds }: BarcodeScanningResult) {
     if (bezigRef.current) {
       return;
     }
+
+    if (!VakPositie) {
+      return;
+    }
+
+    const middenX = bounds.origin.x + bounds.size.width / 2;
+    const middenY = bounds.origin.y + bounds.size.height / 2;
+
+    const binnenVak =
+      middenX >= VakPositie.x &&
+      middenX <= VakPositie.x + VakPositie.width &&
+      middenY >= VakPositie.y &&
+      middenY <= VakPositie.y + VakPositie.height;
+
+    if (!binnenVak) {
+      return;
+    }
+
     bezigRef.current = true;
     setbezig(true);
 
@@ -56,7 +75,7 @@ export default function Index() {
         onBarcodeScanned={bezig ? undefined : gescand}
         barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
       />
-      <View style={styles.ScanVak} />
+      <View style={styles.ScanVak} onLayout={(e) => setVakPositie(e.nativeEvent.layout)} />
     </View>
   );
 
