@@ -1,6 +1,7 @@
 import { Text, View, StyleSheet, Pressable, Linking, Alert, type LayoutRectangle } from "react-native";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { useState, useRef } from "react";
+import { supabase } from "../library/supabase";
 
 export default function Index() {
   const [Toestemming, Vraagtoestemming] = useCameraPermissions();
@@ -76,6 +77,10 @@ export default function Index() {
         barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
       />
       <View style={styles.ScanVak} onLayout={(e) => setVakPositie(e.nativeEvent.layout)} />
+
+      <Pressable style={styles.uitlogKnop} onPress={() => supabase.auth.signOut()}>
+        <Text style={styles.uitlogText}>Uitloggen</Text>
+      </Pressable>
     </View>
   );
 
@@ -116,5 +121,16 @@ const styles = StyleSheet.create({
     color: "blue",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  uitlogText: {
+    color: "black",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  uitlogKnop: {
+    backgroundColor: "red",
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
   },
 });
