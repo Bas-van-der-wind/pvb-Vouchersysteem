@@ -1,36 +1,36 @@
-class QRgenerator {
-    constructor(aantal) {
-        this.aantal = aantal;
+class QrGenerator {
+    constructor(count) {
+        this.count = count;
     }
 
-    maakQRcode() {
+    createCode() {
         return crypto.randomUUID();
     }
 
-    maakQRcodes() {
+    createCodes() {
         const codes = [];
-        for (let i = 0; i < this.aantal; i++) {
-            codes.push(this.maakQRcode());
+        for (let i = 0; i < this.count; i++) {
+            codes.push(this.createCode());
         }
         return codes;
     }
 
-    maakQR(code) {
+    createQr(code) {
         const qr = qrcode(0, 'H');
         qr.addData(code);
         qr.make();
         return qr.createImgTag(4);
     }
 }
-const Aantal_QR_Codes = 4;
-const generator = new QRgenerator(Aantal_QR_Codes);
-const knop = document.getElementById("maakbtn");
-const QRcodesContainer = document.getElementById("qrCode");
+const QR_CODE_COUNT = 4;
+const generator = new QrGenerator(QR_CODE_COUNT);
+const button = document.getElementById("createButton");
+const qrCodesContainer = document.getElementById("qrCode");
 
-knop.addEventListener("click", () => {
-    QRcodesContainer.innerHTML = "";
+button.addEventListener("click", () => {
+    qrCodesContainer.innerHTML = "";
 
-    for (const code of generator.maakQRcodes()) {
-        QRcodesContainer.innerHTML += `<div>${generator.maakQR(code)}<p>${code}</p></div>`;
+    for (const code of generator.createCodes()) {
+        qrCodesContainer.innerHTML += `<div>${generator.createQr(code)}<p>${code}</p></div>`;
     }
 });

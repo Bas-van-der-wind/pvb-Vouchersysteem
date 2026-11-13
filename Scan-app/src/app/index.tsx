@@ -4,65 +4,65 @@ import { useState, useRef } from "react";
 import { supabase } from "../library/supabase";
 
 export default function Index() {
-  const [Toestemming, Vraagtoestemming] = useCameraPermissions();
-  const [bezig, setbezig] = useState(false);
-  const bezigRef = useRef(false);
-  const [VakPositie, setVakPositie] = useState<LayoutRectangle | null>(null);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [scanArea, setScanArea] = useState<LayoutRectangle | null>(null);
 
-  function gescand({ data, bounds }: BarcodeScanningResult) {
-    if (bezigRef.current) {
+  function handleScan({ data, bounds }: BarcodeScanningResult) {
+    if (busyRef.current) {
       return;
     }
 
-    if (!VakPositie) {
+    if (!scanArea) {
       return;
     }
 
-    const middenX = bounds.origin.x + bounds.size.width / 2;
-    const middenY = bounds.origin.y + bounds.size.height / 2;
+    const centerX = bounds.origin.x + bounds.size.width / 2;
+    const centerY = bounds.origin.y + bounds.size.height / 2;
 
-    const binnenVak =
-      middenX >= VakPositie.x &&
-      middenX <= VakPositie.x + VakPositie.width &&
-      middenY >= VakPositie.y &&
-      middenY <= VakPositie.y + VakPositie.height;
+    const insideScanArea =
+      centerX >= scanArea.x &&
+      centerX <= scanArea.x + scanArea.width &&
+      centerY >= scanArea.y &&
+      centerY <= scanArea.y + scanArea.height;
 
-    if (!binnenVak) {
+    if (!insideScanArea) {
       return;
     }
 
-    bezigRef.current = true;
-    setbezig(true);
+    busyRef.current = true;
+    setBusy(true);
 
     Alert.alert("QR-code gescand", data, [
       {
         text: "OK",
         onPress: () => {
-          bezigRef.current = false;
-          setbezig(false)
+          busyRef.current = false;
+          setBusy(false)
         }
       },
     ]);
   }
 
-  if (!Toestemming) {
+  if (!permission) {
     return <View style={styles.container} />;
   }
 
-  if (!Toestemming.granted) {
+  if (!permission.granted) {
     return (
       <View style={styles.container}>
-        <Text style={styles.uitleg}>
+        <Text style={styles.message}>
           Toegang tot de camera is vereist om QR-codes te scannen.
         </Text>
 
-        {Toestemming.canAskAgain ? (
-          <Pressable style={styles.Knop} onPress={Vraagtoestemming}>
-            <Text style={styles.KnopTekst}>Toestemming vragen</Text>
+        {permission.canAskAgain ? (
+          <Pressable style={styles.button} onPress={requestPermission}>
+            <Text style={styles.buttonText}>Toestemming vragen</Text>
           </Pressable>
         ) : (
-          <Pressable style={styles.Knop} onPress={() => Linking.openSettings()}>
-            <Text style={styles.KnopTekst}>Open instellingen</Text>
+          <Pressable style={styles.button} onPress={() => Linking.openSettings()}>
+            <Text style={styles.buttonText}>Open instellingen</Text>
           </Pressable>
         )}
       </View>
@@ -71,15 +71,15 @@ export default function Index() {
   return (
     <View style={styles.container}>
       <CameraView
-        style={styles.Camera}
+        style={styles.camera}
         facing="back"
-        onBarcodeScanned={bezig ? undefined : gescand}
+        onBarcodeScanned={busy ? undefined : handleScan}
         barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
       />
-      <View style={styles.ScanVak} onLayout={(e) => setVakPositie(e.nativeEvent.layout)} />
+      <View style={styles.scanArea} onLayout={(e) => setScanArea(e.nativeEvent.layout)} />
 
-      <Pressable style={styles.uitlogKnop} onPress={() => supabase.auth.signOut()}>
-        <Text style={styles.uitlogText}>Uitloggen</Text>
+      <Pressable style={styles.logoutButton} onPress={() => supabase.auth.signOut()}>
+        <Text style={styles.logoutText}>Uitloggen</Text>
       </Pressable>
     </View>
   );
@@ -92,42 +92,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  Camera: {
+  camera: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
   },
-  ScanVak: {
+  scanArea: {
     width: 250,
     height: 250,
     borderWidth: 3,
     borderColor: "black",
     borderRadius: 20,
   },
-  uitleg: {
+  message: {
     fontSize: 16,
     textAlign: "center",
     marginTop: 20,
   },
-  Knop: {
+  button: {
     backgroundColor: "lightblue",
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 5,
   },
-  KnopTekst: {
+  buttonText: {
     color: "blue",
     fontSize: 16,
     fontWeight: "bold",
   },
-  uitlogText: {
+  logoutText: {
     color: "black",
     fontSize: 16,
     fontWeight: "bold",
   },
-  uitlogKnop: {
+  logoutButton: {
     backgroundColor: "red",
     paddingVertical: 10,
     paddingHorizontal: 20,
