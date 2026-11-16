@@ -47,7 +47,7 @@ export default function Login() {
             />
             <TextInput
                 style={styles.input}
-                placeholder="password"
+                placeholder="Wachtwoord"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
